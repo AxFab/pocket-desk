@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } from 'electron'
-import { join } from 'path'
+import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import PocketDbBridge from './pocket-db-bridge.js'
 
@@ -84,17 +84,21 @@ function registerIpcHandlers() {
     BrowserWindow.fromWebContents(e.sender)?.close()
   })
 
+  // Without defaultPath, Electron 43+ always opens the dialog in Downloads
+  let lastDir
   ipcMain.handle('dialog:openFile', async () => {
     const result = await dialog.showOpenDialog({
       title: 'Ouvrir une base pocket-db',
+      defaultPath: lastDir,
       filters: [{ name: 'Bases pocket-db', extensions: ['pdb'] }],
       properties: ['openFile']
     })
     if (result.canceled || result.filePaths.length === 0) return null
+    lastDir = dirname(result.filePaths[0])
     return result.filePaths[0]
   })
 
-  ipcMain.handle('db:open',            (_, a) => bridge.openDb(a.id, a.path))
+  ipcMain.handle('db:open',            (_, a) => bridge.openDb(a.id, a.path, a.key))
   ipcMain.handle('db:close',           (_, a) => bridge.closeDb(a.id))
   ipcMain.handle('db:compact',         (_, a) => bridge.compact(a.id))
   ipcMain.handle('db:listCollections', (_, a) => bridge.listCollections(a.id))

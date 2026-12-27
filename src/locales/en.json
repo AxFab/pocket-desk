@@ -102,6 +102,16 @@
       "colorHint": "(tabs color hint)",
       "open": "Open the base"
     },
+    "key": {
+      "title": "Encrypted base",
+      "body": "« {name} » is encrypted. Enter its key to open it.",
+      "label": "Passphrase or key",
+      "note": "For a raw key, enter its 64 hexadecimal characters. The key is not saved.",
+      "invalid": "This is not the key of this base.",
+      "rawRequired": "This base uses a raw key: enter its 64 hexadecimal characters.",
+      "busy": "Opening…",
+      "confirm": "Open the base"
+    },
     "addCollection": {
       "title": "Add a collection",
       "label": "Collection name",
@@ -194,7 +204,9 @@
     "dbOpened": "Base « {name} » open",
     "dbDisconnected": "Base « {name} » disconnected",
     "dbReconnected": "Base « {name} » reconnected",
+    "dbRecovered": "Base « {name} » repaired on open: an unfinished write, most likely left by a crash, was discarded",
     "openFailed": "Open failed: {error}",
+    "openCancelled": "Opening of « {name} » cancelled",
     "loadError": "Loading error: {error}",
     "compacted": "Base compacted · {count} dead record reclaimed",
     "compactFailed": "Compact failure : {error}",

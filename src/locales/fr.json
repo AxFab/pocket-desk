@@ -102,6 +102,16 @@
       "colorHint": "(repère des onglets)",
       "open": "Ouvrir la base"
     },
+    "key": {
+      "title": "Base chiffrée",
+      "body": "« {name} » est chiffrée. Saisissez sa clé pour l'ouvrir.",
+      "label": "Phrase secrète ou clé",
+      "note": "Pour une clé brute, saisissez ses 64 caractères hexadécimaux. La clé n'est pas enregistrée.",
+      "invalid": "Cette clé n'est pas celle de la base.",
+      "rawRequired": "Cette base utilise une clé brute : saisissez ses 64 caractères hexadécimaux.",
+      "busy": "Ouverture…",
+      "confirm": "Ouvrir la base"
+    },
     "addCollection": {
       "title": "Ajouter une collection",
       "label": "Nom de la collection",
@@ -194,7 +204,9 @@
     "dbOpened": "Base « {name} » ouverte",
     "dbDisconnected": "Base « {name} » déconnectée",
     "dbReconnected": "Base « {name} » reconnectée",
+    "dbRecovered": "Base « {name} » réparée à l'ouverture : une écriture inachevée, sans doute due à un crash, a été retirée",
     "openFailed": "Échec d'ouverture : {error}",
+    "openCancelled": "Ouverture de « {name} » annulée",
     "loadError": "Erreur de chargement : {error}",
     "compacted": "Base compactée · {count} enregistrements morts récupérés",
     "compactFailed": "Échec du compactage : {error}",

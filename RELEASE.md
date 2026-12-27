@@ -11,7 +11,7 @@ Output goes to `./dist/`.
 
 ## Prerequisites
 
-- Node deps installed: `npm install`
+- Node.js 22.12 or later, and deps installed: `npm install`
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) running (for the Windows + Linux pass)
 - App icons already generated in `build/` (`icon.icns`, `icon.ico`, `icon.png`)
 
@@ -33,7 +33,7 @@ Produces `dist/Pocket-desk-<version>-arm64.dmg` and `dist/Pocket-desk-<version>-
 ./scripts/build-cross.sh
 ```
 
-This runs `electronuserland/builder:wine` and executes `npm run dist:win` and
+This runs `electronuserland/builder:24-wine` (Node 24, like the CI) and executes `npm run dist:win` and
 `npm run dist:linux` inside the container. It produces:
 
 - `dist/Pocket-desk-Setup-<version>.exe`

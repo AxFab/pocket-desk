@@ -19,7 +19,7 @@ docker run --rm -ti \
   -v "${PWD}":/project \
   -v "${HOME}/.cache/electron":/root/.cache/electron \
   -v "${HOME}/.cache/electron-builder":/root/.cache/electron-builder \
-  electronuserland/builder:wine \
+  electronuserland/builder:24-wine \
   /bin/bash -c "npm ci && npm run dist:win && npm run dist:linux"
 
 echo

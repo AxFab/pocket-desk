@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('pocketDesk', {
   openFileDialog: () => ipcRenderer.invoke('dialog:openFile'),
 
   // Database lifecycle
-  openDb: (id, path) => ipcRenderer.invoke('db:open', { id, path }),
+  openDb: (id, path, key) => ipcRenderer.invoke('db:open', { id, path, key }),
   closeDb: (id) => ipcRenderer.invoke('db:close', { id }),
   compact: (id) => ipcRenderer.invoke('db:compact', { id }),
   listCollections: (id) => ipcRenderer.invoke('db:listCollections', { id }),

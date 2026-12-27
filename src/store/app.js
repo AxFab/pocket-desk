@@ -132,10 +132,10 @@ export const useAppStore = defineStore('app', () => {
 
   // ---- Toast ------------------------------------------------------------------
 
-  function flash(msg) {
+  function flash(msg, duration = 2600) {
     toast.value = msg
     if (toastTimer) clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => { toast.value = null }, 2600)
+    toastTimer = setTimeout(() => { toast.value = null }, duration)
   }
 
   // ---- Tab management ---------------------------------------------------------
@@ -235,20 +235,60 @@ export const useAppStore = defineStore('app', () => {
     return window.pocketDesk.find(dbId, c.name, query)
   }
 
+  /**
+   * Shows the key modal of an encrypted database. Resolves to the key, or to
+   * null when cancelled. The modal stays open, busy, while the key is checked.
+   */
+  function askKey(name, issue) {
+    return new Promise(resolve => {
+      openModal({
+        type: 'key',
+        data: { name, issue, busy: false },
+        onConfirm: key => {
+          openModal({ type: 'key', data: { name, issue: null, busy: true } })
+          resolve(key)
+        },
+        onCancel: () => { closeModal(); resolve(null) }
+      })
+    })
+  }
+
+  /**
+   * Opens a file via IPC, asking for its key as many times as needed. Returns
+   * the result, or null when it failed or was cancelled (already reported).
+   */
+  async function openFile(id, path, name) {
+    let asked = false
+    try {
+      let result = await window.pocketDesk.openDb(id, path)
+      while (!result.ok) {
+        asked = true
+        const key = await askKey(name, result.issue)
+        if (key === null) {
+          flash(t('store.openCancelled', { name }))
+          return null
+        }
+        result = await window.pocketDesk.openDb(id, path, key)
+      }
+      return result
+    } catch (e) {
+      flash(t('store.openFailed', { error: ipcError(e) }))
+      return null
+    } finally {
+      if (asked) closeModal()
+    }
+  }
+
   // Open a new database connection
   async function openDatabase({ path, name, color }) {
     const id = 'db_' + Math.random().toString(36).slice(2, 8)
     const colorId = (DB_COLORS.find(c => c.hex === color) || {}).id || ''
 
-    let result
-    try {
-      result = await window.pocketDesk.openDb(id, path)
-    } catch (e) {
-      flash(t('store.openFailed', { error: ipcError(e) }))
-      return null
-    }
+    const fileName = path.replace(/.*[/\\]/, '')
+    const result = await openFile(id, path, name || fileName)
+    if (!result) return null
 
-    const collections = (result?.collections || []).map(c => ({
+    const collections = (result.collections || []).map(c => ({
       id: 'col_' + Math.random().toString(36).slice(2, 8),
       name: c.name,
       docs: [],
@@ -257,7 +297,6 @@ export const useAppStore = defineStore('app', () => {
       dead: 0
     }))
 
-    const fileName = path.replace(/.*[/\\]/, '')
     const db = {
       id, name: name || fileName.replace(/\.pdb$/, ''),
       fileName, path, color, colorId, expanded: true, collections, connected: true
@@ -272,7 +311,8 @@ export const useAppStore = defineStore('app', () => {
     }
 
     setTimeout(() => openDbTab(id), 0)
-    flash(t('store.dbOpened', { name: db.name }))
+    if (result.recovered) flash(t('store.dbRecovered', { name: db.name }), 10000)
+    else flash(t('store.dbOpened', { name: db.name }))
     return db
   }
 
@@ -302,15 +342,10 @@ export const useAppStore = defineStore('app', () => {
     const db = dbById(dbId)
     if (!db) return
 
-    let result
-    try {
-      result = await window.pocketDesk.openDb(dbId, db.path)
-    } catch (e) {
-      flash(t('store.openFailed', { error: ipcError(e) }))
-      return
-    }
+    const result = await openFile(dbId, db.path, db.name)
+    if (!result) return
 
-    const collections = (result?.collections || []).map(c => ({
+    const collections = (result.collections || []).map(c => ({
       id: 'col_' + Math.random().toString(36).slice(2, 8),
       name: c.name,
       docs: [],
@@ -326,7 +361,8 @@ export const useAppStore = defineStore('app', () => {
     } catch (e) {
       flash(t('store.loadError', { error: ipcError(e) }))
     }
-    flash(t('store.dbReconnected', { name: db.name }))
+    if (result.recovered) flash(t('store.dbRecovered', { name: db.name }), 10000)
+    else flash(t('store.dbReconnected', { name: db.name }))
   }
 
   async function compactDatabase(dbId) {

@@ -19,6 +19,7 @@ import ConfirmModal       from '@/components/modals/ConfirmModal.vue'
 import PromptModal        from '@/components/modals/PromptModal.vue'
 import CreateIndexModal   from '@/components/modals/CreateIndexModal.vue'
 import EditDocModal       from '@/components/modals/EditDocModal.vue'
+import KeyModal           from '@/components/modals/KeyModal.vue'
 
 const store = useAppStore()
 const showPrefs = ref(false)
@@ -128,6 +129,13 @@ function handleNewConnection(data) {
       v-if="store.modal?.type === 'edit-doc'"
       :data="store.modal.data"
       @close="store.closeModal()"
+      @confirm="store.modal.onConfirm?.($event)"
+    />
+
+    <KeyModal
+      v-if="store.modal?.type === 'key'"
+      :data="store.modal.data"
+      @close="store.modal.onCancel?.()"
       @confirm="store.modal.onConfirm?.($event)"
     />
 

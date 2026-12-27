@@ -19,6 +19,35 @@ try {
   console.error('[pocket-db-bridge] @axfab/pocket-db not found', ex)
 }
 
+/**
+ * What to ask the user for, from a pocket-db error about encryption, or null.
+ * pocket-db errors have no code, so they are told apart by message. An unknown
+ * message is not swallowed: it is shown as is.
+ */
+function encryptionIssue(ex) {
+  const msg = ex?.message || ''
+  if (msg.includes('is encrypted: pass the encryptionKey option')) return 'key-required'
+  if (msg.includes('is encrypted with a raw key')) return 'raw-key-required'
+  if (msg.includes('invalid encryption key')) return 'key-invalid'
+  return null
+}
+
+/**
+ * Opens a database, encrypted or not. `key` is what the user typed: a
+ * passphrase, or the 64 hexadecimal characters of a raw key. The file knows
+ * which one it needs, and pocket-db says so when it is a raw key.
+ */
+function openFile(path, key) {
+  if (!key) return PocketDb.pocketDb(path)
+  try {
+    return PocketDb.pocketDb(path, { encryptionKey: key })
+  } catch (ex) {
+    const hex = key.trim()
+    if (encryptionIssue(ex) !== 'raw-key-required' || !/^[0-9a-f]{64}$/i.test(hex)) throw ex
+    return PocketDb.pocketDb(path, { encryptionKey: Buffer.from(hex, 'hex') })
+  }
+}
+
 function approxSize(doc) { return JSON.stringify(doc).length + 8 }
 
 export default class PocketDbBridge {
@@ -47,16 +76,27 @@ export default class PocketDbBridge {
     return { name, docCount, indexCount: indexes.length, indexes }
   }
 
-  async openDb(id, path) {
+  /**
+   * Returns { ok: true, … }, or { ok: false, issue } when the file needs a key
+   * or was given a wrong one. The key is not kept.
+   */
+  async openDb(id, path, key) {
     if (!PocketDb) {
       throw new Error(
         "Le module @axfab/pocket-db est introuvable. Installez-le avec « npm install @axfab/pocket-db »." +
         (loadError ? ` (${loadError.message})` : '')
       )
     }
-    const db = PocketDb.pocketDb(path)
+    let db
+    try {
+      db = openFile(path, key)
+    } catch (ex) {
+      const issue = encryptionIssue(ex)
+      if (issue) return { ok: false, issue }
+      throw ex
+    }
     this._dbs.set(id, { db, path })
-    return { ok: true, collections: await this.listCollections(id) }
+    return { ok: true, recovered: db.recovered, collections: await this.listCollections(id) }
   }
 
   async closeDb(id) {
@@ -115,7 +155,9 @@ export default class PocketDbBridge {
   async find(dbId, name, query) {
     const col = this._col(dbId, name)
     const t0 = performance.now()
-    const docs = col.find(query || {}).toArray()
+    // Without sort(), the order is unspecified since pocket-db 0.2.1: an edited
+    // document would jump to the end of the list.
+    const docs = col.find(query || {}).sort({ _id: 1 }).toArray()
     const ms = +(performance.now() - t0).toFixed(1)
     return { docs, ms }
   }

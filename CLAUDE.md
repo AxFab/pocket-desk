@@ -8,8 +8,8 @@ Explorateur de bases **pocket-db** (fichiers `.pdb`) construit avec **Electron +
 ## Stack technique
 | Couche | Technologie |
 |--------|-------------|
-| Shell desktop | Electron 32 |
-| Build tool | electron-vite 2 |
+| Shell desktop | Electron 45 (macOS 13+, Windows 10+) |
+| Build tool | electron-vite 6 + Vite 8, electron-builder 26 (Node 22.12+) |
 | UI | Vue 3 (Composition API + `<script setup>`) |
 | État global | Pinia |
 | Styles | CSS custom properties (tokens du design) |
@@ -55,6 +55,7 @@ pocket-desk/
 │           ├── ConfirmModal.vue
 │           ├── PromptModal.vue
 │           ├── CreateIndexModal.vue
+│           ├── KeyModal.vue        # Clé d'une base chiffrée
 │           └── EditDocModal.vue
 └── electron.vite.config.js
 ```
@@ -124,6 +125,9 @@ pocket-desk/
 - [x] `insertOne`, `replaceOne`, `deleteOne`
 - [x] `createIndex`, `dropIndex`
 - [x] `listCollections` via `db.getCollections()` + `lockStatus` (lecture du fichier `.lock`)
+- [x] Documents triés par `_id` (`find()` sans `sort()` n'a plus d'ordre garanti depuis pocket-db 0.2.1)
+- [x] **Bases chiffrées** : `openDb` renvoie `{ ok: false, issue }` si une clé manque ou est fausse, `KeyModal` la demande (phrase secrète, ou clé brute en 64 caractères hexadécimaux). La clé n'est ni conservée ni enregistrée : elle est redemandée à la reconnexion et à l'ouverture d'une copie
+- [x] Toast quand pocket-db a réparé le fichier à l'ouverture (`db.recovered`)
 - [x] **IPC = source de vérité** : re-fetch de la collection après chaque mutation, erreurs remontées en toast
 - [x] `@axfab/pocket-db` est **requis** : le stub in-memory a été supprimé ; sans le package, l'ouverture échoue avec un message explicite
 
@@ -157,7 +161,11 @@ Non implémenté. Idée initiale : formulaire de benchmark (N requêtes × M doc
 → Requiert des API supplémentaires dans pocket-db.
 
 ### Compteur d'enregistrements morts approximatif
-pocket-db n'expose pas le nombre de records morts par collection. Le compteur « morts » est estimé côté renderer (incrémenté à chaque update/delete, remis à zéro au compactage).
+Le compteur « morts » est estimé côté renderer (incrémenté à chaque update/delete, remis à zéro au compactage). pocket-db expose la valeur exacte via `collection.stats().tombstoneCount`, non branchée ici : chaque appel relit tout le journal.
+
+### Fonctions pocket-db 0.2 / 0.3 non prises en charge
+- **Chiffrer, déchiffrer ou changer la clé d'une base** (`cloneToFile(path, { encryptionKey })`) : pas d'interface.
+- **Index `unique` et partiels** : affichés comme des index ordinaires, et impossibles à créer depuis l'interface.
 
 ### Tests
 Aucun test unitaire ou e2e n'est écrit pour l'instant.
@@ -176,6 +184,10 @@ npm run dev
 # Build de production
 npm run build
 ```
+
+### Notes sur les dépendances
+- **`install-electron`** (scripts `dev` et `preview`) : depuis Electron 42, `npm install` ne télécharge plus le binaire, et electron-vite échoue s'il est absent (« Electron uninstall »). La commande ne fait rien s'il est déjà là.
+- **`overrides`** (`tar`, `minimatch`, `semver`) : electron-builder 26 impose des versions vulnérables. À retirer en passant à electron-builder 27, qui les met à jour.
 
 ### Dépendance pocket-db (requise)
 ```bash

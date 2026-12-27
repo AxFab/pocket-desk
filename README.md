@@ -48,13 +48,17 @@ Your data deserves better than `console.log(db.collection("users").find().toArra
 
 **Manage the engine, not just the data.** Create and drop secondary indexes (string / number), compact the file to reclaim dead records, duplicate a database with a real on-disk copy, and watch the `.lock` status live in the status bar — including stale locks left by crashed processes.
 
+**Open encrypted files.** pocket·desk asks for the passphrase, or the raw key in hexadecimal, of databases created with pocket-db's `encryptionKey`. The key is never saved, so it is asked again each time you reconnect.
+
 **Make it yours.** Light, dark or follow-the-system theme. Three density levels. Four accent colors. Color-coded tabs per database, with native drag-and-drop reordering. Everything remembered between sessions.
 
-**Works offline, everywhere.** Fonts are self-hosted, nothing phones home. macOS, Windows and Linux.
+**Works offline, everywhere.** Fonts are self-hosted, nothing phones home. macOS 13+, Windows 10+ and Linux.
 
 ## Getting started
 
 pocket·desk opens databases created by [`@axfab/pocket-db`](https://www.npmjs.com/package/@axfab/pocket-db) — the embedded, append-only, single-file NoSQL database for Node.js.
+
+Building from source requires Node.js 22.12 or later.
 
 ```bash
 git clone https://github.com/AxFab/pocket-desk.git
@@ -70,11 +74,16 @@ npm run build
 
 Then click **“Ouvrir une base”**, pick a `.pdb` file, and explore.
 
+> **Copy your `.pdb` files before opening them for the first time with this version.** pocket·desk now uses
+> pocket-db 0.3, which repairs a file left unfinished by a crash as soon as it is opened. In files written by
+> pocket-db 0.2.1 or earlier, this may permanently remove writes made after an interrupted batch. See
+> [Upgrading](https://github.com/AxFab/pocket-db#upgrading).
+
 > Don't have a `.pdb` file yet? Create one in ten seconds:
 >
 > ```js
-> import { open } from "@axfab/pocket-db"
-> const db = open({ path: "./demo.pdb" })
+> import { pocketDb } from "@axfab/pocket-db"
+> const db = pocketDb("./demo.pdb")
 > db.collection("users").insertOne({ name: "Ada", age: 36 })
 > db.close()
 > ```
