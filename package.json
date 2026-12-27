@@ -1,6 +1,6 @@
 {
   "name": "pocket-desk",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "Explorateur de bases pocket-db — un fichier, zéro serveur.",
   "main": "out/main/index.js",
   "scripts": {
@@ -34,7 +34,7 @@
     "vite": "8.4.6"
   },
   "dependencies": {
-    "@axfab/pocket-db": "^0.3.1",
+    "@axfab/pocket-db": "^0.4.0",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@fontsource/manrope": "^5.2.8",
     "electron-updater": "^6.8.11",
