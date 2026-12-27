@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/store/app.js'
 import AppIcon from './AppIcons.vue'
 
+const emit = defineEmits(['toggle-prefs'])
 const store = useAppStore()
 const { t } = useI18n()
 
@@ -71,6 +72,10 @@ function winMax() { window.pocketDesk?.winMaximize() }
       <button class="theme-btn" @click="cycleTheme" :title="t('titleBar.themeTitle', { label: themeLabel })">
         <AppIcon :name="themeIcon" :size="15" />
         <span>{{ themeLabel }}</span>
+      </button>
+      <!-- mousedown.stop: the panel closes itself on any other mousedown -->
+      <button class="theme-btn icon" @mousedown.stop @click="emit('toggle-prefs')" :title="t('titleBar.prefsTitle')">
+        <AppIcon name="Settings" :size="15" />
       </button>
     </div>
 

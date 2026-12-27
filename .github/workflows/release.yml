@@ -1,11 +1,20 @@
 name: Release
 
-# Builds Pocket-desk for macOS, Windows and Linux, then attaches the
-# installers to a (draft) GitHub Release.
+# Builds Pocket-desk for macOS, Windows and Linux, then attaches the installers
+# to a draft GitHub Release. Same pipeline as RepoCafé.
 #
 # Triggered by pushing a version tag, e.g.:
-#   git tag v0.1.0 && git push origin v0.1.0
-# Or run manually from the Actions tab (workflow_dispatch).
+#   git tag v0.2.0 && git push origin v0.2.0
+# Or run manually from the Actions tab: the files are then only kept as
+# artifacts of the run, no release is created.
+#
+# Besides the installers, the release holds the files that the in-app updater
+# reads (latest.yml, latest-mac.yml, latest-linux.yml, *.blockmap). Installed
+# copies only see an update once the draft is published. See docs/updates.md.
+#
+# Nothing is signed with a real certificate. The macOS app is ad-hoc signed
+# (package.json, mac.identity "-"), so that macOS offers "Open Anyway" on first
+# launch instead of calling it damaged.
 
 on:
   push:
@@ -22,11 +31,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest      # → .dmg (arm64 + x64)
+          - os: macos-latest      # → .dmg + .zip (arm64 + x64)
             platform: mac
           - os: windows-latest    # → .exe (NSIS, x64)
             platform: win
-          - os: ubuntu-latest      # → .AppImage + .deb (x64)
+          - os: ubuntu-latest     # → .AppImage + .deb (x64)
             platform: linux
 
     runs-on: ${{ matrix.os }}
@@ -34,6 +43,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # The updater compares the installed version with the one in latest*.yml,
+      # which comes from package.json: a tag that doesn't match would publish an
+      # update that nobody is offered.
+      - name: Check that the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json version $version"
+            exit 1
+          fi
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -53,7 +75,53 @@ jobs:
           # Unmount any leftover Pocket-desk volumes
           diskutil list | grep -i "Pocket-desk" | awk '{print $NF}' | xargs -I {} diskutil unmount force /Volumes/{} 2>/dev/null || true
 
-      - name: Package & publish (${{ matrix.platform }})
-        run: npx electron-builder --${{ matrix.platform }} --publish always
+      - name: Package (${{ matrix.platform }})
+        run: npx electron-builder --${{ matrix.platform }} --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Don't pick up an identity from the runner's keychain: ad-hoc signature only
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-desk-${{ matrix.platform }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+            dist/latest*.yml
+            dist/*.blockmap
+          if-no-files-found: error
+
+  release:
+    name: Draft GitHub Release
+    needs: build            # all three platforms, or no release at all
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" artifacts/* --clobber
+          else
+            gh release create "$tag" artifacts/* \
+              --title "Pocket-desk $tag" \
+              --generate-notes \
+              --draft
+          fi

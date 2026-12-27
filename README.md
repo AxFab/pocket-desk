@@ -52,7 +52,9 @@ Your data deserves better than `console.log(db.collection("users").find().toArra
 
 **Make it yours.** Light, dark or follow-the-system theme. Three density levels. Four accent colors. Color-coded tabs per database, with native drag-and-drop reordering. Everything remembered between sessions.
 
-**Works offline, everywhere.** Fonts are self-hosted, nothing phones home. macOS 13+, Windows 10+ and Linux.
+**Works offline, everywhere.** Fonts are self-hosted, and your data never leaves your machine. The only network requests are update checks, and only if you agree to them. macOS 13+, Windows 10+ and Linux.
+
+**Stays up to date.** pocket·desk can look for new versions on GitHub. On Windows and with the Linux AppImage, it downloads and installs them in two clicks; on macOS and with the `.deb`, it takes you to the download page. See [docs/updates.md](docs/updates.md).
 
 ## Getting started
 

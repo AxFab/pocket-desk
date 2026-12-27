@@ -170,7 +170,7 @@
     }
   },
   "prefs": {
-    "appearance": "Appearence",
+    "appearance": "Appearance",
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
@@ -181,7 +181,39 @@
     "comfy": "Comfy",
     "accent": "Accent"
   },
+  "updates": {
+    "section": "Updates",
+    "askTitle": "Check for updates?",
+    "askBody": "pocket·desk can look for new versions on GitHub a few times a day. Nothing is downloaded without asking.",
+    "yes": "Yes",
+    "no": "No",
+    "later": "Later",
+    "available": "Version {version} is available",
+    "current": "You have {version}.",
+    "whatsNew": "What's new",
+    "download": "Download",
+    "retry": "Retry",
+    "getOnGithub": "Get it on GitHub",
+    "downloading": "Downloading… {percent}%",
+    "ready": "Version {version} is ready",
+    "readyBody": "Restart to finish installing.",
+    "readyClosesDbs": "Open bases will be closed.",
+    "restart": "Restart now",
+    "version": "Version {version}",
+    "auto": "Check automatically",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version.",
+    "devBuild": "Development build: no automatic updates.",
+    "errors": {
+      "network": "GitHub can't be reached. Check your connection and try again.",
+      "noMetadata": "The latest version has no update for this system yet.",
+      "checksum": "The download didn't match its checksum and was discarded.",
+      "unknown": "Update failed: {detail}"
+    }
+  },
   "titleBar": {
+    "prefsTitle": "Preferences",
     "themeTitle": "Theme: {label} (click to change)",
     "languageTitle": "Language: {label} (click to change)",
     "minimize": "Minimize",

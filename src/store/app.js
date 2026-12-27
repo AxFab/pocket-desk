@@ -71,16 +71,19 @@ export const useAppStore = defineStore('app', () => {
   const density = ref(_prefs.density || 'regular')    // 'compact' | 'regular' | 'comfy'
   const accent = ref(_prefs.accent || '#3f9a4f')
   const locale = ref(detectLocale())                  // 'en' | 'fr'
+  // Automatic update checks: null = not asked yet, no request is made until answered
+  const checkUpdates = ref(typeof _prefs.checkUpdates === 'boolean' ? _prefs.checkUpdates : null)
 
   function setPref(key, value) {
-    const map = { themeMode, density, accent, locale }
+    const map = { themeMode, density, accent, locale, checkUpdates }
     if (map[key]) {
       map[key].value = value
       savePrefs({
         themeMode: themeMode.value,
         density: density.value,
         accent: accent.value,
-        locale: locale.value
+        locale: locale.value,
+        checkUpdates: checkUpdates.value
       })
     }
   }
@@ -533,7 +536,7 @@ export const useAppStore = defineStore('app', () => {
 
   return {
     // prefs
-    themeMode, density, accent, locale, platform, setPref,
+    themeMode, density, accent, locale, checkUpdates, platform, setPref,
     // state
     databases, tabs, activeId, activeTab, activeDb, modal, queries, runTokens, toast, tipIndex,
     // helpers

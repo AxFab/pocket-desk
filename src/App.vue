@@ -2,6 +2,7 @@
 import { computed, watch, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/store/app.js'
+import { useUpdatesStore } from '@/store/updates.js'
 
 import TitleBar      from '@/components/TitleBar.vue'
 import StatusBar     from '@/components/StatusBar.vue'
@@ -32,6 +33,8 @@ watch(() => store.locale, (l) => { locale.value = l }, { immediate: true })
 const sysDark = ref(window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false)
 
 onMounted(async () => {
+  useUpdatesStore().connect()
+
   // Listen for system theme changes
   window.matchMedia?.('(prefers-color-scheme: dark)')
     .addEventListener('change', e => { sysDark.value = e.matches })
@@ -68,7 +71,8 @@ function handleNewConnection(data) {
 
 <template>
   <div class="app">
-    <TitleBar />
+    <TitleBar @toggle-prefs="showPrefs = !showPrefs" />
+    <PrefsPanel v-if="showPrefs" @close="showPrefs = false" />
 
     <div class="body">
       <Sidebar />

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/store/app.js'
 import AppIcon from '@/components/AppIcons.vue'
 import DbMenu from './DbMenu.vue'
+import UpdateCard from './UpdateCard.vue'
 
 const store = useAppStore()
 const { t } = useI18n()
@@ -207,6 +208,8 @@ function isColActive(dbId, colId) {
         </div>
       </div>
     </div>
+
+    <UpdateCard />
 
     <!-- Context menu -->
     <DbMenu

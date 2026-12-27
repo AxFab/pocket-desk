@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } from 'electro
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import PocketDbBridge from './pocket-db-bridge.js'
+import { registerUpdateHandlers, stopUpdateChecks } from './updater.js'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 const bridge = new PocketDbBridge()
@@ -55,6 +56,7 @@ app.whenReady().then(() => {
   }
 
   registerIpcHandlers()
+  registerUpdateHandlers()
   createWindow()
 
   app.on('activate', () => {
@@ -66,7 +68,10 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
-app.on('before-quit', () => bridge.closeAll())
+app.on('before-quit', () => {
+  stopUpdateChecks()
+  bridge.closeAll()
+})
 
 function registerIpcHandlers() {
   ipcMain.handle('system:platform', () => process.platform)

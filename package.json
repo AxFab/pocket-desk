@@ -8,6 +8,7 @@
     "build": "electron-vite build",
     "preview": "install-electron && electron-vite preview",
     "start": "electron .",
+    "test": "node --test \"test/*.test.mjs\"",
     "dist": "electron-vite build && electron-builder",
     "dist:mac": "electron-vite build && electron-builder --mac",
     "dist:win": "electron-vite build && electron-builder --win",
@@ -36,6 +37,7 @@
     "@axfab/pocket-db": "^0.3.1",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@fontsource/manrope": "^5.2.8",
+    "electron-updater": "^6.8.11",
     "pinia": "2.2.4",
     "vue": "3.5.48",
     "vue-i18n": "^11.6.0"
@@ -49,6 +51,7 @@
   "build": {
     "appId": "com.axfab.pocket-desk",
     "productName": "Pocket-desk",
+    "artifactName": "${name}-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -66,8 +69,18 @@
             "arm64",
             "x64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
         }
-      ]
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "dmg": {
       "title": "Pocket-desk ${version} ${arch}",
@@ -111,7 +124,8 @@
     "publish": {
       "provider": "github",
       "owner": "AxFab",
-      "repo": "pocket-desk"
+      "repo": "pocket-desk",
+      "releaseType": "draft"
     }
   }
 }

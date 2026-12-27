@@ -35,5 +35,14 @@ contextBridge.exposeInMainWorld('pocketDesk', {
   // Index management
   createIndex: (dbId, name, field, type) => ipcRenderer.invoke('collection:createIndex', { dbId, name, field, type }),
   dropIndex: (dbId, name, field) => ipcRenderer.invoke('collection:dropIndex', { dbId, name, field }),
-  collectionStats: (dbId, name) => ipcRenderer.invoke('collection:stats', { dbId, name })
+  collectionStats: (dbId, name) => ipcRenderer.invoke('collection:stats', { dbId, name }),
+
+  // Updates: status is { phase, mode, currentVersion, version, percent, error }
+  getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
+  checkForUpdate: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  openReleasePage: () => ipcRenderer.invoke('update:openReleasePage'),
+  setUpdateAutoCheck: (enabled) => ipcRenderer.invoke('update:setAutoCheck', { enabled }),
+  onUpdateStatus: (callback) => ipcRenderer.on('update:status', (_, status) => callback(status))
 })

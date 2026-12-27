@@ -24,6 +24,8 @@ pocket-desk/
 ├── electron/
 │   ├── main/
 │   │   ├── index.js            # Processus principal Electron, IPC handlers
+│   │   ├── updater.js          # Mises à jour depuis GitHub Releases (voir docs/updates.md)
+│   │   ├── update-policy.js    # Décisions pures de l'updater (testées)
 │   │   └── pocket-db-bridge.js # Wrapper pocket-db (package requis, pas de stub)
 │   └── preload/
 │       └── index.js            # Bridge IPC → window.pocketDesk
@@ -31,6 +33,7 @@ pocket-desk/
 │   ├── main.js                 # Point d'entrée Vue
 │   ├── App.vue                 # Composition racine, thème, modales, toast
 │   ├── store/app.js            # Store Pinia (état global + actions)
+│   ├── store/updates.js        # Store Pinia des mises à jour
 │   ├── assets/
 │   │   ├── styles.css          # Tous les tokens CSS du design
 │   │   ├── logo_light.png
@@ -44,7 +47,8 @@ pocket-desk/
 │       ├── PrefsPanel.vue      # Panneau de préférences utilisateur
 │       ├── sidebar/
 │       │   ├── Sidebar.vue     # Menu latéral (arbre bases → collections)
-│       │   └── DbMenu.vue      # Menu contextuel « … » d'une base
+│       │   ├── DbMenu.vue      # Menu contextuel « … » d'une base
+│       │   └── UpdateCard.vue  # Carte de mise à jour, en bas du menu
 │       ├── views/
 │       │   ├── EmptyState.vue  # Logo + astuce du jour
 │       │   ├── DbView.vue      # Vue base (table des collections)
@@ -57,6 +61,8 @@ pocket-desk/
 │           ├── CreateIndexModal.vue
 │           ├── KeyModal.vue        # Clé d'une base chiffrée
 │           └── EditDocModal.vue
+├── test/                       # Tests unitaires (node:test)
+├── .github/workflows/          # ci.yml (tests + build), release.yml (installeurs + latest*.yml)
 └── electron.vite.config.js
 ```
 
@@ -116,7 +122,12 @@ pocket-desk/
 - [x] Densité : compact / regular / comfy
 - [x] Couleur d'accent : 4 options
 - [x] Préférences **persistées dans localStorage** (survie redémarrage)
-- [x] Panneau de préférences accessible depuis la barre de titre
+- [x] Panneau de préférences accessible depuis la barre de titre (bouton engrenage)
+
+### Mises à jour (`docs/updates.md`)
+- [x] Même mécanisme que RepoCafé : electron-updater + GitHub Releases, `latest*.yml` produits par la CI
+- [x] Aucune requête avant l'accord de l'utilisateur ; vérification 15 s après le lancement puis toutes les 6 h, ou sur demande
+- [x] Installation en deux clics sous Windows et en AppImage ; lien vers la release sous macOS (app non signée) et pour le `.deb`
 
 ### IPC pocket-db
 - [x] Dialogue système `dialog.showOpenDialog` filtré `.pdb`
@@ -168,7 +179,7 @@ Le compteur « morts » est estimé côté renderer (incrémenté à chaque upda
 - **Index `unique` et partiels** : affichés comme des index ordinaires, et impossibles à créer depuis l'interface.
 
 ### Tests
-Aucun test unitaire ou e2e n'est écrit pour l'instant.
+Seules les décisions de l'updater sont testées (`npm test`). Aucun test e2e ni test du bridge pocket-db pour l'instant.
 
 ---
 
@@ -205,5 +216,7 @@ Les préférences suivantes sont persistées dans `localStorage` sous la clé `p
 | `themeMode` | `light` \| `dark` \| `system` | `system` |
 | `density` | `compact` \| `regular` \| `comfy` | `regular` |
 | `accent` | hex color | `#3f9a4f` |
+| `locale` | `fr` \| `en` | langue du système |
+| `checkUpdates` | `true` \| `false` \| `null` (pas encore demandé) | `null` |
 
-Accessible via le bouton de thème dans la barre de titre (cycle Clair/Sombre/Système) et le panneau de préférences.
+Accessible via la barre de titre (langue, cycle Clair/Sombre/Système) et le panneau de préférences (engrenage).
